@@ -99,7 +99,10 @@ The Makefile is [here](https://github.com/danmcleran/tinymind/blob/master/exampl
 #	Build the example with default build flags
 	g++ -O3 -Wall -o ~/xor/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DENABLE_OSTREAMS -DTINYMIND_USE_TANH_8_8 -I../../cpp/ -I../../apps/include
 ```
-
+To debug the code, you must build with debug symbols enabled:
+```
+make debug
+```
 To run the example, just cd to ~/xor and run the generated executable file. To clean out old outputs and force re-compile and link, run:
 ```
 make clean
