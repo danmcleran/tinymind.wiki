@@ -66,7 +66,7 @@ ValueType input = (ValueType(state, 0) / MAX_STATE);
 ```
 Another way to accomplish this would have been to have 6 input neurons. But, this method works just fine since we have 16 bits of resolution and only 6 states.
 # DQN Neural Network
-The neural network code used is also from cppnnml. To get some insight into how these neural networks work see my articles [here](https://github.com/danmcleran/tinymind/wiki/Tinymind-Neural-Networks) and [here](https://github.com/danmcleran/tinymind/wiki/A-Neural-Network-In-Under-4KB). The neural network is trained to predict the Q-value for every action taken from the given state. After the neural network is trained, we then choose the action which contains the highest Q-value (i.e. output neuron 0 == action 0, output neuron 1 == action 1, etc.).
+The neural network code used is also from tinymind. To get some insight into how these neural networks work see my articles [here](https://github.com/danmcleran/tinymind/wiki/Tinymind-Neural-Networks) and [here](https://github.com/danmcleran/tinymind/wiki/A-Neural-Network-In-Under-4KB). The neural network is trained to predict the Q-value for every action taken from the given state. After the neural network is trained, we then choose the action which contains the highest Q-value (i.e. output neuron 0 == action 0, output neuron 1 == action 1, etc.).
 
 ![dqn_nn](https://user-images.githubusercontent.com/1591721/200394536-51e966f5-268c-421d-9351-a65ada4e05d0.png)
 
@@ -156,4 +156,4 @@ text data bss dec hex filename
 ```
 We can see that the entire DQN fits within 16KB. Pretty small as DQN goes.
 # Conclusion
-As of today, there are 2 types of Q-Learning supported within cppnnml: Table-based Q-learning, and DQN. Example programs as well as unit tests exist within the repository to demonstrate their uses. DQN trades out the Q-table for a neural network to learn the relationship between states, actions, and Q-values. One would want to use DQN when the state space is large and the memory consumed by the Q-table would be prohibitively large. By using DQN, we’re trading memory for CPU cycles. The CPU overhead for DQN will be far larger than a Q-table. But, DQN allows us to do Q-learning while keeping our memory footprint manageable for complex environments.
+As of today, there are 2 types of Q-Learning supported within tinymind: Table-based Q-learning, and DQN. Example programs as well as unit tests exist within the repository to demonstrate their uses. DQN trades out the Q-table for a neural network to learn the relationship between states, actions, and Q-values. One would want to use DQN when the state space is large and the memory consumed by the Q-table would be prohibitively large. By using DQN, we’re trading memory for CPU cycles. The CPU overhead for DQN will be far larger than a Q-table. But, DQN allows us to do Q-learning while keeping our memory footprint manageable for complex environments.
