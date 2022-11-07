@@ -88,12 +88,22 @@ struct FixedPointTransferFunctions
 {
 ```
 # Compiling The Example
-Here I will show how I compiled the example on my Linux box. I’ve also compiled the code on Windows using Visual Studio. To compile the example without adding unwanted files to the repo, I simply create a directory to hold the output executable and move it after compile and link.
+Here I will show how I compiled the example on my Linux box. I’ve also compiled the code on Windows using Visual Studio. To compile the example without adding unwanted files to the repo, you can simply cd to the example dir and type
 ```
-mkdir -p ~/xor
-g++ -O3 -o ~/xor/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DENABLE_OSTREAMS -DTINYMIND_USE_TANH_8_8 -I../../cpp -I../../apps/include
+make
 ```
-To run the example, just cd to ~/xor and run the generated executable file.
+The Makefile is [here](https://github.com/danmcleran/tinymind/blob/master/examples/xor/Makefile).This makes the default target. Under the hood, it creates a directory to hold the output executable and move it after compile and link.
+```
+#	Make an output dir to hold the executable
+	mkdir -p ~/xor
+#	Build the example with default build flags
+	g++ -O3 -Wall -o ~/xor/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DENABLE_OSTREAMS -DTINYMIND_USE_TANH_8_8 -I../../cpp/ -I../../apps/include
+```
+
+To run the example, just cd to ~/xor and run the generated executable file. To clean out old outputs and force re-compile and link, run:
+```
+make clean
+```
 
 # Plotting Results
 After running the example, you will see that you have a text file output, nn_fixed_xor.txt. I have provided a python script to plot the results of neural network training in the neural network unit test ([nn_plot.py](https://github.com/danmcleran/tinymind/blob/master/unit_test/nn/nn_plot.py)). To plot the neural network weights, expected output, predicted output, as well as the calculated error.
