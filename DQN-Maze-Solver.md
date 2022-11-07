@@ -131,9 +131,14 @@ Again, your messages will look slightly different. The first number is the start
 # Visualizing Training And Testing
 I have included a [Python script](https://github.com/danmcleran/tinymind/blob/master/examples/dqn_maze/dqn_mazeplot.py) to plot the training and test data. If we plot the training data for start state == 2 (i.e. the mouse is dropped into room 2 at the beginning):
 
+![dqn state 2](https://user-images.githubusercontent.com/1591721/200396035-8f17e0ae-f904-4859-ace2-2dbf6201cf14.png)
+
 Each line on the graph represents an episode where we’ve randomly placed the mouse into room 2 at the start of the episode. You can see that in the worst case run, we took 18 random moves to find the goal state (state 5). This is because at each step, we’re simply generating a random number to choose from the available actions (i.e. which room should be move to next). If we use the script to plot the testing data for start state == 2:
 
 You can see that after we’ve completed training, the Q-learner has learned an optimal path: 2->3->1->5.
+
+![dqn state 2 final](https://user-images.githubusercontent.com/1591721/200396180-ed85b77a-03d8-4a89-9345-1fb73bb99200.png)
+
 # Determine The Size Of The Q-Learner
 The reason we’d use a DQN rather than a table-based Q-learner would be when the number of states or complexity of the state space would make the Q-table unreasonably large. For this maze problem, this is not true. I chose this problem to show a direct comparison between table-based Q-learning and DQN, not necessarily to save any space. In fact, the DQN implementation takes up more code and data space than the table-based method. In a more complex state-space, we’d be able to realize the gains from DQN vs. table-based.
 
