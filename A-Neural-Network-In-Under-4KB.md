@@ -88,7 +88,7 @@ struct FixedPointTransferFunctions
 {
 ```
 # Compiling The Example
-Here I will show how I compiled the example on my Linux box. I’ve also compiled the code on Windows using Visual Studio. To compile the example without adding unwanted files to the repo, you can simply cd to the example dir and type
+Here I will show how I compiled the example on my Linux box. To compile the example without adding unwanted files to the repo, you can simply cd to the example dir and type
 ```
 make
 ```
