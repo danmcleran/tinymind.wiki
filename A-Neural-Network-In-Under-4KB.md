@@ -52,26 +52,26 @@ We’ll generate the training data programmatically. The function generateXorTra
 ```
 static void generateXorTrainingValue(ValueType& x, ValueType& y, ValueType& z)
 {
-const int randX = rand() & 0x1;
-const int randY = rand() & 0x1;
-const int result = (randX ^ randY);
-x = ValueType(randX, 0);
-y = ValueType(randY, 0);
-z = ValueType(result, 0);
+    const int randX = rand() & 0x1;
+    const int randY = rand() & 0x1;
+    const int result = (randX ^ randY);
+    x = ValueType(randX, 0);
+    y = ValueType(randY, 0);
+    z = ValueType(result, 0);
 }
 ```
 We feed the data into the neural network, predict an output, and then train if we have an error outside of our zero-tolerance.:
 ```
 for (auto i = 0; i < TRAINING_ITERATIONS; ++i)
 {
-generateXorTrainingValue(values[0], values[1], output[0]);
-testNeuralNet.feedForward(&values[0]);
-error = testNeuralNet.calculateError(&output[0]);
-if (!NeuralNetworkType::NeuralNetworkTransferFunctionsPolicy::isWithinZeroTolerance(error))
-{
-testNeuralNet.trainNetwork(&output[0]);
-}
-testNeuralNet.getLearnedValues(&learnedValues[0]);
+    generateXorTrainingValue(values[0], values[1], output[0]);
+    testNeuralNet.feedForward(&values[0]);
+    error = testNeuralNet.calculateError(&output[0]);
+    if (!NeuralNetworkType::NeuralNetworkTransferFunctionsPolicy::isWithinZeroTolerance(error))
+    {
+        testNeuralNet.trainNetwork(&output[0]);
+    }
+    testNeuralNet.getLearnedValues(&learnedValues[0]);
 ```
 We’ll train the neural network on every iteration where the prediction error is not within our zero tolerance. The error of the neural network’s predicted value(s) will virtually never be zero. We need a way to decide when we’re close enough. If we’re close enough to zero error then it’s best to leave the weights alone. The zero-tolerance policy is specified when declaring the transfer functions policy for the neural network. In this example, we’re just using default values for these policies:
 ```
