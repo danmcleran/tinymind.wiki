@@ -111,6 +111,8 @@ make clean
 # Plotting Results
 After running the example, you will see that you have a text file output, nn_fixed_xor.txt. I have provided a python script to plot the results of neural network training in the neural network unit test ([nn_plot.py](https://github.com/danmcleran/tinymind/blob/master/unit_test/nn/nn_plot.py)). To plot the neural network weights, expected output, predicted output, as well as the calculated error.
 
+![Fixed-point Q8.8 NN](C:\Users\dmcleran\OneDrive - Intel Corporation\Documents\tinymind\fixed_8_8.png)
+
 You can see the weights training thru time, as well as the error reducing thru time, as the predicted value approximates the expected value. Notice the magnitude of the numbers. Expected values are varying between 0 and 256. This maps to the representation of 0 and 1 for our Q-Format type. The representation of 1 in a signed Q8.8 format (8 bits of fractional resolution, 8 bits of integer representation) is 0x100. This is simple the number 1 left-shifted by the number of bits of fractional resolution. Also notice the weighs changing. It almost looks like floating point but it’s not. We have 2^(-8) or 0.00390625 resolution between values.
 To use the plotting script, just pass it the path to your results file from running the example program.
 # Determining Neural Network Size
