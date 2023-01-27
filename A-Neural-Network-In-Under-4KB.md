@@ -22,6 +22,10 @@ static constexpr size_t NUMBER_OF_OUTPUTS = 1;
 ```
 We want a neural network with 2 input neurons, 1 hidden layer with 3 neurons in it, and 1 output neuron. The 2 input neurons will receive the streams of 1s and 0s from the training data. The output neuron outputs the predicted result of the operation. The hidden layer is the transfer function which learns to predict the result, given the input values and the known result.
 
+A grahpical view of the neural network is provided here:
+![image](https://user-images.githubusercontent.com/1591721/215128190-f54e5c6a-121e-46f7-91f3-21c66a79098a.png)
+
+
 We typedef the neural network transfer functions policy as well as the neural network itself:
 ```
 // Typedef of transfer functions for the fixed-point neural network
