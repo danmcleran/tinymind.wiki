@@ -122,7 +122,7 @@ text    data     bss     dec     hex filename
  192       0       0     192      c0 lookupTables.o
 size xornet.o
 text    data     bss     dec     hex filename
-3326       8     388    3722     eb5 xornet.o
+3326       8     388    3722     e8a xornet.o
 ```
 You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 396 bytes while the associated code takes up 3369 bytes. The LUT occupies 192 bytes for a grand total of 3914 bytes.
 # Conclusion
