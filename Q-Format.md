@@ -207,6 +207,18 @@ qformat_unit_test: qformat_unit_test.cpp
 clean:
     rm -f ./output/*
 ```
+Change directories to the output directory to run the unit tests.
+```
+cd ./output/
+./qformat_unit_test
+```
+You should see the output below:
+```
+Running 10 test cases..
+
+
+*** No errors detected
+```
 ## Addition
 We can add both other QValues of the same type as well as integers which have the same underlying representation of the full value. See test_case_addition in [qformat_unit_test.cpp](https://github.com/danmcleran/tinymind/blob/master/unit_test/qformat/qformat_unit_test.cpp).
 
