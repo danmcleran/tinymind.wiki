@@ -58,12 +58,26 @@ typedef uint8_t action_t;
 We train the mouse by dropping it into a randomly-selected room (or on the outside of it where the cheese is). The mouse starts off by taking a random action from a list of available actions at each step. The mouse receives a reward only when he finds the cheese (e.g. makes it to position 5 outside the maze). If the mouse is dropped into position 5, he has to learn to stay there and not wander back into the maze.
 
 # Building The Example
-Starting from cppnnml/examples/maze, I will create a directory to hold the executable file and build the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp).
+Starting from tinymind/examples/maze, I will create a directory to hold the executable file and build the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp). You can use make to build the program. The Makefile is detailed here.
 ```
-mkdir -p ./output
-g++ -O3 -o ./output/maze maze.cpp mazelearner.cpp -I../../cpp
+# Simple Makefile for the table-based q-learner example
+default :
+#	Make an output dir to hold the executable
+	mkdir -p ./output
+#	Build the example with default build flags
+	g++ -O3 -Wall -o ./output/maze maze.cpp mazelearner.cpp -I../../cpp
+
+debug :
+#	Make an output dir to hold the executable
+	mkdir -p ./output
+#	Build the example with default build flags
+	g++ -g -Wall -o ./output/maze maze.cpp mazelearner.cpp -I../../cpp
+
+# Remove all object files
+clean:
+	rm -f ./output/*
 ```
-This builds the maze leaner example program and places the executable file at ~/maze. We can now cd into the directory where the executable file was generated and run the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) program.
+This builds the maze leaner example program and places the executable file at ./output. We can now cd into the directory where the executable file was generated and run the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) program.
 ```
 cd ./output
 ./maze
