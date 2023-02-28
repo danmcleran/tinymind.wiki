@@ -60,12 +60,12 @@ We train the mouse by dropping it into a randomly-selected room (or on the outsi
 # Building The Example
 Starting from cppnnml/examples/maze, I will create a directory to hold the executable file and build the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp).
 ```
-mkdir -p ~/maze
-g++ -O3 -o ~/maze/maze maze.cpp mazelearner.cpp -I../../cpp
+mkdir -p ./output
+g++ -O3 -o ./output/maze maze.cpp mazelearner.cpp -I../../cpp
 ```
 This builds the maze leaner example program and places the executable file at ~/maze. We can now cd into the directory where the executable file was generated and run the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) program.
 ```
-cd ~/maze
+cd ./output
 ./maze
 ```
 When the program finishes running, you'll see the last of the output messages, something like this:
@@ -129,8 +129,8 @@ Our virtual mouse has learned to stay put and get the reward.
 We can determine how much code and data are taken up by the Q-learner by compiling just the machine learner code and using the <a href="https://linux.die.net/man/1/size program">size</a>:
 
 ```
-g++ -c mazelearner.cpp -O3 -I../../cpp && mv mazelearner.o ~/maze/.
-cd ~/maze
+g++ -c mazelearner.cpp -O3 -I../../cpp && mv mazelearner.o ./output/.
+cd ./output
 size mazelearner.o
 ```
 
@@ -138,10 +138,10 @@ The output you should see is:
 
 ```
    text    data     bss     dec     hex filename
-    540       8     348     896     380 mazelearner.o
+    513       8     348     869     380 mazelearner.o
 ```
 
-The total code + data footprint of the Q-learner is 896 bytes. This should allow a table-based Q-learning implementation to fit in any embedded system available today.
+The total code + data footprint of the Q-learner is 869 bytes. This should allow a table-based Q-learning implementation to fit in any embedded system available today.
 
 # Conclusion
 Table-based Q-learning can be done very efficiently using the capabilities provided within tinymind. We don't need floating point or fancy interpreted programming languages. One can instantiate a Q-learner using C++ templates and fixed point numbers. Clone the repo and try the example for yourself!
