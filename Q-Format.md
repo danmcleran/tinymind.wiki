@@ -192,7 +192,12 @@ This defines a Q-Format type which uses 8 bits to represent the fixed portion as
 # Using QValues
 From the unit test ([qformat_unit_test.cpp](https://github.com/danmcleran/tinymind/blob/master/unit_test/qformat/qformat_unit_test.cpp)) we can study how QValues are used. Since we should be supporting all common mathematical operators, we can treat them as if they are normal PODs (plain-old data).
 ## Compiling The Unit Tests
-To compile the unit tests, switch to the unit_test/qformat/ directory and use make to build them. The Makefile is displayed below.
+To compile the unit tests, switch to the unit_test/qformat/ directory and use make to build them.
+```
+cd unit_test/qformat
+make
+```
+The Makefile is displayed below.
 ```
 # Simple Makefile for the q-format unit test
 # Enable C++ iostreams
