@@ -94,26 +94,6 @@ Here I will show how I compiled the example on my Linux box. To compile the exam
 make
 ```
 The Makefile is [here](https://github.com/danmcleran/tinymind/blob/master/examples/xor/Makefile).This makes the default target. Under the hood, it creates a directory to hold the output executable and move it after compile and link.
-```
-# Simple Makefile for the XOR neural network example
-# Enable C++ iostreams
-# Tell the code to compile the Q8.8 tanh activation function LUT
-default :
-#	Make an output dir to hold the executable
-	mkdir -p ./output
-#	Build the example with default build flags
-	g++ -O3 -Wall -o ./output/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DTINYMIND_ENABLE_OSTREAMS=1 -DTINYMIND_USE_TANH_8_8=1 -I../../cpp/ -I../../include
-
-debug  :
-#	Make an output dir to hold the executable
-	mkdir -p ./output
-#	Build the example with default build flags
-	g++ -g -Wall -o ./output/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DTINYMIND_ENABLE_OSTREAMS=1 -DTINYMIND_USE_TANH_8_8=1 -I../../cpp/ -I../../include
-
-# Remove all object files
-clean:
-	rm -f ./output/*
-```
 To debug the code, you must build with debug symbols enabled:
 ```
 make debug
