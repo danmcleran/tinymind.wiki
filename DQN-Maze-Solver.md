@@ -167,7 +167,7 @@ size dqn_mazelearner.o
 The output you should see is:
 ```
 text data bss dec hex filename
-12224 8 3652 15884 3e2b dqn_mazelearner.o
+12224 8 3652 15884 3e0c dqn_mazelearner.o
 ```
 We can see that the entire DQN fits within 16KB. Pretty small as DQN goes.
 # Conclusion
