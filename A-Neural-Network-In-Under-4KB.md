@@ -45,7 +45,7 @@ The TransferFunctionsType specifies the ValueType (our Q-format type), the rando
 # Lookup Tables
 Since I didn’t have floating point, I also did not have the luxury of the built in math functions for tanh, sigmoid, etc. To get around this limitation, tinymind generates and utilized lookup tables (LUTs) for these activation functions [activationTableGenerator.cpp](https://github.com/danmcleran/tinymind/blob/master/apps/activation/activationTableGenerator.cpp). This generator generates header files for every supported activation function and Q-Format resolution. Because we don’t want to generate code we’re not going to use, we need to define preprocessor symbols to compile in the LUT(s) we need. If you look at the compile command you’ll see the following:
 ```
--DTINYMIND_USE_TANH_8_8
+-DTINYMIND_USE_TANH_8_8=1
 ```
 This instructs the compiler to use the tanh activation LUT for the Q-Format type Q8.8, which is what we’re using in this example. We need to do this for every LUT we plan to use.
 # Generating Training Data
@@ -95,16 +95,30 @@ make
 ```
 The Makefile is [here](https://github.com/danmcleran/tinymind/blob/master/examples/xor/Makefile).This makes the default target. Under the hood, it creates a directory to hold the output executable and move it after compile and link.
 ```
+# Simple Makefile for the XOR neural network example
+# Enable C++ iostreams
+# Tell the code to compile the Q8.8 tanh activation function LUT
+default :
 #	Make an output dir to hold the executable
-	mkdir -p ~/xor
+	mkdir -p ./output
 #	Build the example with default build flags
-	g++ -O3 -Wall -o ~/xor/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DENABLE_OSTREAMS -DTINYMIND_USE_TANH_8_8 -I../../cpp/ -I../../apps/include
+	g++ -O3 -Wall -o ./output/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DTINYMIND_ENABLE_OSTREAMS=1 -DTINYMIND_USE_TANH_8_8=1 -I../../cpp/ -I../../include
+
+debug  :
+#	Make an output dir to hold the executable
+	mkdir -p ./output
+#	Build the example with default build flags
+	g++ -g -Wall -o ./output/xor xor.cpp xornet.cpp ../../cpp/lookupTables.cpp -DTINYMIND_ENABLE_OSTREAMS=1 -DTINYMIND_USE_TANH_8_8=1 -I../../cpp/ -I../../include
+
+# Remove all object files
+clean:
+	rm -f ./output/*
 ```
 To debug the code, you must build with debug symbols enabled:
 ```
 make debug
 ```
-To run the example, just cd to ~/xor and run the generated executable file. To clean out old outputs and force re-compile and link, run:
+To run the example, just cd to ./output and run the generated executable file. To clean out old outputs and force re-compile and link, run:
 ```
 make clean
 ```
@@ -119,7 +133,7 @@ To use the plotting script, just pass it the path to your results file from runn
 # Determining Neural Network Size
 To more easily determine how much space the neural network code and data are occupying in this example, I made sure to place all of the neural network code into its own file, [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp). To determine how much space code and data took up in this program, we generate and parse an output file during compilation. The command line I used to compile [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp) and move the resulting output file is here:
 ```
-g++ -c xornet.cpp ../../cpp/lookupTables.cpp -O3 -DTINYMIND_USE_TANH_8_8 -I../../cpp && mv xornet.o ~/xor/. && mv lookupTables.o ~/xor/.
+g++ -c xornet.cpp ../../cpp/lookupTables.cpp -O3 -DTINYMIND_USE_TANH_8_8=1 -I../../cpp && mv xornet.o ./output/. && mv lookupTables.o ./output/.
 ```
 We can use the size utility under Linux to parse the output file from compiling xornet.cpp:
 ```
@@ -128,8 +142,8 @@ text    data     bss     dec     hex filename
  192       0       0     192      c0 lookupTables.o
 size xornet.o
 text    data     bss     dec     hex filename
-3369       8     388    3765     eb5 xornet.o
+3326       8     388    3722     eb5 xornet.o
 ```
-You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 396 bytes while the associated code takes up 3369 bytes. The LUT occupies 192 bytes for a grand total of 3957 bytes.
+You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 396 bytes while the associated code takes up 3369 bytes. The LUT occupies 192 bytes for a grand total of 3914 bytes.
 # Conclusion
 Using tinymind, neural networks can be instantiated using fixed-point numbers so that they take up a very small amount of code and data space. They can be trained to predict the outcome of a basic function in under 2,000 training samples. I hope that this inspires you to clone tinymind and give the unit tests and examples a look. Maybe even generate one of your own.
