@@ -138,7 +138,7 @@ The output you should see is:
 
 ```
    text    data     bss     dec     hex filename
-    513       8     348     869     380 mazelearner.o
+    513       8     348     869     365 mazelearner.o
 ```
 
 The total code + data footprint of the Q-learner is 869 bytes. This should allow a table-based Q-learning implementation to fit in any embedded system available today.
