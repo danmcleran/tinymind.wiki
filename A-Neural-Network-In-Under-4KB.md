@@ -113,7 +113,7 @@ To use the plotting script, just pass it the path to your results file from runn
 # Determining Neural Network Size
 To more easily determine how much space the neural network code and data are occupying in this example, I made sure to place all of the neural network code into its own file, [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp). To determine how much space code and data took up in this program, we generate and parse an output file during compilation. The command line I used to compile [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp) and move the resulting output file is here:
 ```
-g++ -c xornet.cpp ../../cpp/lookupTables.cpp -O3 -DTINYMIND_USE_TANH_8_8=1 -I../../cpp && mv xornet.o ./output/. && mv lookupTables.o ./output/.
+make release
 ```
 We can use the size utility under Linux to parse the output file from compiling xornet.cpp:
 ```
