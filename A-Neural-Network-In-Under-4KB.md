@@ -94,11 +94,17 @@ Here I will show how I compiled the example on my Linux box. To compile the exam
 make
 ```
 The Makefile is [here](https://github.com/danmcleran/tinymind/blob/master/examples/xor/Makefile).This makes the default target. Under the hood, it creates a directory to hold the output executable and move it after compile and link.
-To debug the code, you must build with debug symbols enabled:
+To debug the code, you must build with debug symbols enabled. This is the default target so you can simply do this:
 ```
-make debug
+make
 ```
-To run the example, just cd to ./output and run the generated executable file. To clean out old outputs and force re-compile and link, run:
+To make the optimized target you must tell make:
+```
+make release
+```
+Both targets go to the same output directory. To run the example, just cd to ./output and run the generated executable file.
+
+To clean out old outputs and force re-compile and link, run:
 ```
 make clean
 ```
