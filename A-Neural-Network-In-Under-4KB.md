@@ -65,7 +65,7 @@ static void generateXorTrainingValue(ValueType& x, ValueType& y, ValueType& z)
 ```
 We feed the data into the neural network, predict an output, and then train if we have an error outside of our zero-tolerance.:
 ```
-for (auto i = 0; i < TRAINING_ITERATIONS; ++i)
+for (unsigned i = 0; i < TRAINING_ITERATIONS; ++i)
 {
     generateXorTrainingValue(values[0], values[1], output[0]);
     testNeuralNet.feedForward(&values[0]);
@@ -104,15 +104,22 @@ To make the optimized target you must tell make:
 ```
 make release
 ```
-Both targets go to the same output directory. To run the example, just cd to ./output and run the generated executable file.
+Both targets go to the same output directory.
 
 To clean out old outputs and force re-compile and link, run:
 ```
 make clean
 ```
-
+# Running the program
+You can run the program by invoking:
+```
+make run
+```
 # Plotting Results
-After running the example, you will see that you have a text file output, nn_fixed_xor.txt. I have provided a python script to plot the results of neural network training in the neural network unit test ([nn_plot.py](https://github.com/danmcleran/tinymind/blob/master/unit_test/nn/nn_plot.py)). To plot the neural network weights, expected output, predicted output, as well as the calculated error.
+After running the example, you will see that you have a text file output, nn_fixed_xor.txt. I have provided a python script to plot the results of neural network training in the neural network unit test ([nn_plot.py](https://github.com/danmcleran/tinymind/blob/master/unit_test/nn/nn_plot.py)). To plot the neural network weights, expected output, predicted output, as well as the calculated error. Plotting the results can also be done by invoking:
+```
+make plot
+```
 
 ![fixed_8_8](https://user-images.githubusercontent.com/1591721/200387686-75043947-8bbe-4162-b889-e9bcf368408a.png)
 
