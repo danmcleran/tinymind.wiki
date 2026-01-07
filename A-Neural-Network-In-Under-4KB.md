@@ -1,26 +1,28 @@
 
 # Introduction
-To demonstrate what my neural network library can do, I chose to implement a classic “hello world” kind of program for neural networks ([xor.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xor.cpp)). Here I will demonstrate how to instantiate and train a neural network to predict the outcome of the mathematical XOR function. We will generate and feed known data into the neural network and train it to become an XOR predictor. By inspecting the generated output file during compilation, we can prove to ourselves that the whole neural network and associated code and data occupies a bit under 4KB in the final image, assuming we turn on compiler optimizations.
+To demonstrate what a tinymind neural network can do, I chose to implement a classic “hello world” kind of program for neural networks ([xor.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xor.cpp)). Here I will demonstrate how to instantiate and train a neural network to predict the outcome of the mathematical XOR function. We will generate and feed known data into the neural network and train it to become an XOR predictor. By inspecting the generated output file during compilation, we can prove to ourselves that the whole neural network and associated code and data occupies a bit under 4KB in the final image, assuming we turn on compiler optimizations.
 # Q Format
-To make the neural network super small and fast, we can’t afford the luxury of floating point. Plus, when I was developing these libraries my hardware didn't have a floating point unit, which makes using floating point even more difficult. We need to use fixed-point numbers to solve this problem. [Tinymind](https://github.com/danmcleran/tinymind) contains a C++ template library to help us here, Q Format. See this [article](https://github.com/danmcleran/tinymind/wiki/Q-Format) for a full explanation of how it works. We declare the size and resolution of our Q-Format type like this
+To make the neural network small and fast, we can’t afford the luxury of floating point numbers. Also, when I was developing tinymind the hardware I had didn't have a floating point unit, which makes using floating point even more difficult and expensive. We need to use fixed-point numbers to solve this problem. [Tinymind](https://github.com/danmcleran/tinymind) contains a C++ template library to help us here, Q Format. See this [article](https://github.com/danmcleran/tinymind/wiki/Q-Format) for a full explanation of how it works.
+
+We declare the size and resolution of our Q-Format type like this
 ```
 // Q-Format value type
-static constexpr size_t NUMBER_OF_FIXED_BITS = 8;
-static constexpr size_t NUMBER_OF_FRACTIONAL_BITS = 8;
+static const size_t NUMBER_OF_FIXED_BITS = 8;
+static const size_t NUMBER_OF_FRACTIONAL_BITS = 8;
 typedef tinymind::QValue<NUMBER_OF_FIXED_BITS, NUMBER_OF_FRACTIONAL_BITS, true> ValueType;
 ```
-We have now declared a signed (the template parameter true means it is signed) fixed-point type which can represent the values -128 to 127.99609375. Our fractional part resolution is 2^(-8) or 0.00390625, since we are using 8 bits as the fractional part of our Q-format type. You’ll see from this example that we’ll have plenty enough dynamic range and resolution to solve this problem without floating point. The fixed and fractional portion of the value are concatenated into a 16-bit field. As an example. the floating point number 1.5 will be represented at 0x180 in the q-format chosen above. This is because the integer portion (1) is shifted up by the number of fractional bits (8), resulting in 0x100. We the OR in the number which represents half of the dynamic range for 8 bits (128 or 0x80 in hex).
+We have now declared a signed (the template parameter true means it is signed) fixed-point type which can represent the values -128 to 127.99609375. Our fractional part resolution is 2^(-8) or 0.00390625, since we are using 8 bits as the fractional part of our Q-format type. You’ll see from this example that we’ll have plenty enough dynamic range and resolution to solve this problem without floating point numbers. The fixed and fractional portion of the value are concatenated into a 16-bit field. As an example. the floating point number 1.5 will be represented at 0x180 in the q-format chosen above. This is because the integer portion (1) is shifted up by the number of fractional bits (8), resulting in 0x100. We the OR in the number which represents half of the dynamic range for 8 bits (128 or 0x80 in hex).
 
 # Neural Network
 We need to specify our neural network architecture. We do it as follows:
 ```
 // Neural network architecture
-static constexpr size_t NUMBER_OF_INPUTS = 2;
-static constexpr size_t NUMBER_OF_HIDDEN_LAYERS = 1;
-static constexpr size_t NUMBER_OF_NEURONS_PER_HIDDEN_LAYER = 3;
-static constexpr size_t NUMBER_OF_OUTPUTS = 1;
+static const size_t NUMBER_OF_INPUTS = 2;
+static const size_t NUMBER_OF_HIDDEN_LAYERS = 1;
+static const size_t NUMBER_OF_NEURONS_PER_HIDDEN_LAYER = 3;
+static const size_t NUMBER_OF_OUTPUTS = 1;
 ```
-We want a neural network with 2 input neurons, 1 hidden layer with 3 neurons in it, and 1 output neuron. The 2 input neurons will receive the streams of 1s and 0s from the training data. The output neuron outputs the predicted result of the operation. The hidden layer is the transfer function which learns to predict the result, given the input values and the known result.
+We'll define a neural network with 2 input neurons, 1 hidden layer with 3 neurons in it, and 1 output neuron. The 2 input neurons will receive the streams of 1s and 0s from the training data. The output neuron outputs the predicted result of the operation. The hidden layer is the transfer function which learns to predict the result, given the input values and the known result.
 
 A grahpical view of the neural network is provided here:
 ![image](https://user-images.githubusercontent.com/1591721/215128190-f54e5c6a-121e-46f7-91f3-21c66a79098a.png)
