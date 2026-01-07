@@ -132,13 +132,13 @@ make release
 ```
 We can use the size utility under Linux to parse the output file from compiling xornet.cpp:
 ```
-size lookupTables.o
-text    data     bss     dec     hex filename
- 192       0       0     192      c0 lookupTables.o
-size xornet.o
-text    data     bss     dec     hex filename
-3326       8     388    3722     e8a xornet.o
+size output/lookupTables.o
+text   data    bss    dec    hex filename
+ 224      0      0    224     e0 output/lookupTables.o
+size output/xornet.o
+text   data    bss    dec    hex filename
+3272      8    388   3668    e54 output/xornet.o
 ```
-You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 396 bytes while the associated code takes up 3369 bytes. The LUT occupies 192 bytes for a grand total of 3914 bytes.
+You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 3668 bytes. The LUT occupies 224 bytes for a grand total of 3892 bytes.
 # Conclusion
-Using tinymind, neural networks can be instantiated using fixed-point numbers so that they take up a very small amount of code and data space. They can be trained to predict the outcome of a basic function in under 2,000 training samples. I hope that this inspires you to clone tinymind and give the unit tests and examples a look. Maybe even generate one of your own.
+Using tinymind, neural networks can be instantiated using fixed-point numbers so that they take up a very small amount of code and data space. I hope that this inspires you to clone tinymind and give the unit tests and examples a look. Maybe even generate one of your own.
