@@ -87,7 +87,7 @@ take action 5
 ```
 Your messages may be slightly different since we're starting our mouse in a random room on every iteration. During example program execution, we save all mouse activity to files (maze_training.txt and maze_test.txt). Within the training file, the mouse takes random actions for the first 400 episodes and then the randomness is decreased from 100% random to 0% random for another 100 episodes. To see the first few training iterations you can do this:
 ```
-head maze_training.txt
+head output/maze_training.txt
 ```
 You should see something like this:
 ```
