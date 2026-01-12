@@ -65,8 +65,7 @@ make
 ```
 This builds the maze leaner example program and places the executable file at ./output. We can now cd into the directory where the executable file was generated and run the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) program.
 ```
-cd ./output
-./maze
+make run
 ```
 When the program finishes running, you'll see the last of the output messages, something like this:
 ```
