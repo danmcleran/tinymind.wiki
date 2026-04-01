@@ -1,6 +1,11 @@
 
 # Introduction
 To demonstrate what a tinymind neural network can do, I chose to implement a classic “hello world” kind of program for neural networks ([xor.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xor.cpp)). Here I will demonstrate how to instantiate and train a neural network to predict the outcome of the mathematical XOR function. We will generate and feed known data into the neural network and train it to become an XOR predictor. By inspecting the generated output file during compilation, we can prove to ourselves that the whole neural network and associated code and data occupies a bit under 4KB in the final image, assuming we turn on compiler optimizations.
+
+## What 4KB Means for Embedded
+On a microcontroller like the STM32L0 (ARM Cortex-M0+) with 16 KB of flash and 2 KB of RAM, a 4KB neural network consumes 25% of flash -- leaving room for the application, peripherals, and communication stack. With training disabled (`IsTrainable=false`), the data footprint drops further: a non-trainable Q8.8 MLP (2->3->1) takes just 144 bytes of RAM.
+
+For comparison, the minimum footprint of TensorFlow Lite Micro is ~50-100 KB -- it won't fit on this device at all, let alone leave room for anything else. Tinymind makes neural networks feasible on hardware where no other framework can run.
 # Q Format
 To make the neural network small and fast, we can’t afford the luxury of floating point numbers. Also, when I was developing tinymind the hardware I had didn't have a floating point unit, which makes using floating point even more difficult and expensive. We need to use fixed-point numbers to solve this problem. [Tinymind](https://github.com/danmcleran/tinymind) contains a C++ template library to help us here, Q Format. See this [article](https://github.com/danmcleran/tinymind/wiki/Q-Format) for a full explanation of how it works.
 

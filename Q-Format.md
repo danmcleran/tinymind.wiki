@@ -1,5 +1,21 @@
 # Introduction
 [Q-Format](https://en.wikipedia.org/wiki/Q_(number_format)) is a binary, fixed-point number format. Tinymind contains a template library which allows us to specify the number of integer as well as the number of fractional bits as template parameters. Q-Format can be used in lieu of floating point numbers when fixed-point precision is adequate (or when we don't have an FPU at all!). See [Q-Format](https://en.wikipedia.org/wiki/Q_(number_format)) for a deep dive.
+
+# Why Fixed-Point for Embedded?
+Many embedded processors -- particularly low-power ARM Cortex-M0/M0+ cores, 8-bit and 16-bit MCUs, and older DSPs -- lack a hardware floating-point unit (FPU). On these devices, floating-point operations are emulated in software, making them 10-100x slower than equivalent integer operations. Fixed-point arithmetic sidesteps this entirely: Q-format values are stored as plain integers and use the same integer ALU instructions (add, subtract, multiply, shift) that the CPU executes in a single cycle.
+
+Beyond speed, fixed-point also saves memory. Each value is stored in the minimum number of bits the application requires:
+
+| Format | Storage | Fractional Resolution | Dynamic Range |
+|---|---|---|---|
+| Q8.8 (signed) | 2 bytes | 0.00390625 | -128 to 127.996 |
+| Q16.16 (signed) | 4 bytes | 0.0000153 | -32768 to 32767.99998 |
+| `float` (IEEE 754) | 4 bytes | ~7 decimal digits | ~3.4e38 |
+| `double` (IEEE 754) | 8 bytes | ~15 decimal digits | ~1.8e308 |
+
+For neural networks, Q8.8 resolution (0.004) is sufficient for many classification and control tasks, at 2 bytes per value vs 8 bytes for `double` -- a 4x memory reduction across all weights, biases, and gradients.
+
+Embedded systems also frequently lack standard math libraries. Functions like `exp()`, `tanh()`, and `sigmoid()` are simply not available. Tinymind solves this with pre-computed lookup tables (LUTs) for all activation functions. A LUT evaluation is a single indexed memory access -- no floating-point math required. The [activation table generator](https://github.com/danmcleran/tinymind/blob/master/apps/activation/activationTableGenerator.cpp) produces LUTs for every supported Q-format resolution, and preprocessor switches ensure you only compile the tables you actually use.
 # Tinymind QValue
 Tinymind contains a C++ template library for defining and using Q format values. The template class is called QValue. The template declaration is here:
 

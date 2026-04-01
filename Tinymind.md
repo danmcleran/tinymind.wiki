@@ -3,6 +3,43 @@ Years ago, I began writing C++ template libraries with the goal of instantiating
 
 My inspiration for these libraries was Andrei Alexandrescu's [Modern C++ Design](https://en.wikipedia.org/wiki/Modern_C%2B%2B_Design). This book was my first exposure to the power of C++ templates and [template metaprogramming](https://en.wikipedia.org/wiki/Template_metaprogramming). In the book he describes how to design your code using policy classes as template parameters to customize behavior. This fit my needs perfectly since I wanted the code to be scalable from one problem to the next (e.g. resolution, activation function(s), etc.) I also used this technique to make the code within these libraries as small and efficient as possible.
 
+# Why TinyMind?
+
+Most machine learning frameworks assume abundant resources: gigabytes of RAM, a GPU, an operating system, floating-point hardware. Tinymind assumes none of these. It targets the opposite end of the spectrum -- microcontrollers and embedded processors where every byte matters.
+
+| | TinyMind (Q8.8 MLP) | TF Lite Micro | PyTorch |
+|---|---|---|---|
+| Minimum footprint | 144 bytes (inference) | ~50-100 KB | ~100 MB |
+| Trainable XOR network | 328 bytes | N/A (inference only) | ~100 MB |
+| Requires FPU | No | Recommended | Yes |
+| Requires OS | No | No | Yes |
+| Runtime library | None (header-only) | ~50 KB interpreter | ~100 MB |
+| GPU required | No | No | Recommended |
+
+Because tinymind is a header-only template library, there is no runtime library to link. The compiler generates code only for the specific network topology, value type, and activation functions you use. Unused features are never compiled.
+
+## What Fits Where?
+
+Tinymind networks are small enough to deploy on the most constrained microcontrollers:
+
+| Target Device | Flash | RAM | What Fits |
+|---|---|---|---|
+| ARM Cortex-M0+ (e.g. STM32L0) | 16-64 KB | 4-8 KB | MLP, Elman, Q-learner (inference and training) |
+| ARM Cortex-M4 (e.g. STM32L4) | 256 KB-1 MB | 64-128 KB | All architectures including LSTM, GRU, KAN, DQN |
+| ARM Cortex-M7 (e.g. STM32H7) | 1-2 MB | 512 KB+ | Multiple networks, full Conv1D pipelines, on-device training |
+
+A trainable LSTM with 3 hidden neurons in Q8.8 fixed-point occupies just 952 bytes. A non-trainable MLP for inference takes 144 bytes. Even BinaryDense layers with 64x16 connections need only 128 bytes of packed weights for deployment.
+
+## Train in PyTorch, Deploy in TinyMind
+
+For many embedded applications, the optimal workflow is:
+
+1. **Train** with PyTorch on a workstation with GPU acceleration and the full Python ecosystem
+2. **Export** weights to a text file, converting to fixed-point Q-format
+3. **Deploy** in tinymind C++ as a non-trainable network at 40-60% less memory than the trainable version
+
+This gives you state-of-the-art training infrastructure without paying the runtime cost on the embedded device. See the [Weight Import Export and PyTorch Interoperability](https://github.com/danmcleran/tinymind/wiki/Weight-Import-Export-and-PyTorch-Interoperability) page for details.
+
 # What TinyMind Provides
 
 Today, tinymind provides a comprehensive set of neural network and machine learning capabilities, all as header-only C++ templates:
@@ -32,6 +69,8 @@ Today, tinymind provides a comprehensive set of neural network and machine learn
 
 ## Fixed-Point Arithmetic
 - **Q-Format** (`QValue`) template supporting Q8.8, Q16.16, Q24.8, Q32.32, and more (up to 128-bit)
+- On hardware without an FPU, fixed-point runs at full integer speed -- no software floating-point emulation penalty
+- Pre-computed **lookup tables** replace `exp()`, `tanh()`, `sigmoid()` when standard math libraries are unavailable
 - Also supports `float` and `double` as value types for prototyping
 
 ## Q-Learning

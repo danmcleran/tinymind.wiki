@@ -5,6 +5,8 @@ Q-learning is an algorithm in which an agent interacts with its environment and 
 
 The simplest implementation of Q-learning is referred to as tabular or table-based Q-learning. There are tons of articles, tutorials, etc. already available on the web which describe Q-learning so I won't go into excruciating detail here. Instead, I want to show how efficiently table-base Q-learning can be done using tinymind. In this article, I will describe how tinymind implements Q-learning using C++ templates and fixed-point ([https://github.com/danmcleran/tinymind/wiki/Q-Format](Q-Format)) numbers as well as go thru the [maze](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) example in the [tinymind](https://github.com/danmcleran/tinymind) repo.
 
+At 869 bytes total, this Q-learner fits comfortably on even the smallest microcontrollers -- an ARM Cortex-M0+ with 4 KB of RAM has room for this plus the full application. Reinforcement learning is typically associated with cloud computing and massive compute budgets, but tinymind brings it to the edge with zero runtime overhead and no floating-point requirement.
+
 # The Maze Problem
 A common table-based Q-learning problem is to train a virtual mouse to find its way out of a maze to get the cheese (reward). Tinymind contains an [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) program which demonstrates how the Q-learning template library works.
 

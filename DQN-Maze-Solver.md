@@ -1,5 +1,7 @@
 # Introduction
 In my [previous post](https://github.com/danmcleran/tinymind/wiki/Table-Based-Q-Learning-In-Under-1KB) I showed how to build a maze-solving Q-learner using a table-based Q-learning method. In this post, I show how to solve the same maze using DQN (Deep Q-Learning). The code for this example program is found [here](https://github.com/danmcleran/tinymind/tree/master/examples/dqn_maze).
+
+While the table-based approach is ideal for small state spaces (869 bytes for 6 states), DQN replaces the Q-table with a neural network, enabling reinforcement learning in environments with hundreds or thousands of states where a Q-table would be prohibitively large. The entire DQN implementation here -- neural network, Q-learning logic, and lookup tables -- fits in under 16 KB. In standard frameworks like PyTorch or TensorFlow, a DQN of any size requires tens of megabytes of runtime before the first weight is allocated.
 # Reinforcement Learning
 In a reinforcement learning problem, an Agent interacts with an Environment by evaluating its State, taking Actions, and receiving Rewards. The goal is to learn which Actions provide the most Reward over the course of time.
 

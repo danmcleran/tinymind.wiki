@@ -3,6 +3,13 @@ Tinymind implements [Kolmogorov-Arnold Networks](https://en.wikipedia.org/wiki/K
 
 KAN can be more parameter-efficient than MLP for certain smooth, low-dimensional functions, learning the activation shape rather than relying on fixed activations with learned weights.
 
+## KAN on Embedded: Trading Memory for Accuracy
+KAN uses more memory per connection than MLP (8 parameters per edge vs 1 weight), so it is 3-4x larger for the same topology. However, KAN can sometimes approximate smooth functions with fewer neurons than an equivalent MLP, potentially offsetting the per-edge cost. On embedded systems, this is a deliberate tradeoff: if a KAN with 5 hidden neurons can match an MLP that needs 15 hidden neurons, the KAN may actually be smaller overall.
+
+Even at its largest, a trainable KAN (2->5->1) in Q8.8 fixed-point is 1,192 bytes -- still well within reach for any ARM Cortex-M class device. For inference-only deployment (`IsTrainable=false`), this drops to 416 bytes.
+
+For fixed-point targets, always use `SplineDegree=1` (piecewise linear). Higher-degree polynomials involve multi-step intermediate computations that risk overflow in Q-format arithmetic. Piecewise linear splines avoid this entirely while still providing learnable activation shapes. The SiLU residual path reuses the existing sigmoid lookup table, so no additional LUTs are needed.
+
 # Template Declaration
 
 ```cpp

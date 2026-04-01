@@ -3,6 +3,16 @@ Tinymind provides three recurrent neural network architectures for learning from
 
 Recurrent networks maintain internal state across time steps, making them suitable for tasks like sequence prediction, time-series forecasting, and temporal pattern recognition. The key architectural difference from feed-forward networks is that hidden neurons receive feedback connections from the previous time step.
 
+## Embedded Use Cases
+On resource-constrained embedded systems, recurrent networks enable on-device temporal intelligence without cloud connectivity:
+
+- **Wearable health monitoring** -- ECG arrhythmia detection, heart rate prediction, sleep stage classification running continuously on a battery-powered sensor
+- **Predictive maintenance** -- vibration pattern analysis on industrial equipment, detecting bearing wear or motor degradation before failure
+- **Sensor time-series** -- temperature/pressure trend prediction on IoT nodes, enabling local decision-making without network round-trips
+- **Embedded control** -- adaptive motor control, robotic joint coordination, and real-time signal processing
+
+A trainable GRU (2->3->1) in Q8.8 fixed-point takes just 808 bytes -- small enough to run on virtually any microcontroller, with no FPU, GPU, or OS required. For inference-only deployment after training in PyTorch, the memory footprint drops further to ~336 bytes.
+
 # Recurrent Network Templates
 
 ## ElmanNeuralNetwork

@@ -1,7 +1,14 @@
 # Introduction
 Tinymind provides standalone composable signal processing layers for time-series feature extraction: `Conv1D`, `MaxPool1D`, `AvgPool1D`, `BatchNorm1D`, and `Dropout`. These layers sit outside the neural network template and can be chained together into a feature extraction pipeline whose output feeds into a standard neural network for classification or regression.
 
-These layers are particularly useful for embedded sensor applications (IMU, ECG, vibration monitoring) where raw time-series data needs to be transformed into discriminative features before feeding into a small classifier network.
+These layers are particularly useful for embedded sensor applications where raw time-series data needs to be transformed into discriminative features before feeding into a small classifier network:
+
+- **Accelerometer/IMU** -- gesture recognition, fall detection, activity classification on wearables
+- **ECG/PPG** -- arrhythmia detection, heart rate variability analysis on medical devices
+- **Vibration sensors** -- bearing fault detection, motor health monitoring on industrial edge nodes
+- **Microphone** -- keyword spotting, anomaly detection on always-on audio devices
+
+A complete Conv1D -> MaxPool1D -> Dropout pipeline in Q8.8 fixed-point takes 1,825 bytes -- feasible on any ARM Cortex-M class device. No FPU is needed: all convolution and pooling operations use integer arithmetic when instantiated with a `QValue` type. For inference-only deployment, `AvgPool1D` (1 byte, stateless) can replace `MaxPool1D` (1,536 bytes of argmax storage) to dramatically shrink the pipeline footprint.
 
 # Conv1D - 1D Convolution Layer
 

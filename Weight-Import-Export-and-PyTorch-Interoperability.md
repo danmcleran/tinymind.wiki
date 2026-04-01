@@ -1,6 +1,20 @@
 # Introduction
 Tinymind provides weight serialization for all network types (MLP, LSTM, GRU, KAN), enabling a powerful workflow: **train in PyTorch** on a powerful workstation, **export weights** to a text file, and **deploy in tinymind C++** on an embedded device with no training overhead.
 
+## Why This Matters for Embedded
+
+Training a neural network requires 2-3x the memory of inference alone (gradients, delta weights, momentum terms). On a microcontroller with 4-8 KB of RAM, this overhead can be the difference between feasible and impossible. The train-offline-deploy-lean workflow eliminates this entirely:
+
+| Mode | MLP (2->3->1) Q8.8 | LSTM (2->3->1) Q8.8 | GRU (2->3->1) Q8.8 |
+|---|---|---|---|
+| Trainable | 328 bytes | 952 bytes | 808 bytes |
+| Non-trainable (`IsTrainable=false`) | 144 bytes | 384 bytes | 336 bytes |
+| Savings | 56% | 60% | 58% |
+
+By setting `IsTrainable=false`, the compiler strips all training infrastructure -- backpropagation code, gradient storage, optimizer state -- and produces a minimal inference-only binary. The weight file from PyTorch provides the trained parameters; the embedded device only needs to run forward passes.
+
+This approach also provides **on-device privacy** (sensor data never leaves the device), **zero-latency inference** (no network round-trip to a cloud API), and **battery efficiency** (no radio transmission, which typically dominates power consumption on IoT devices).
+
 This page covers:
 - Weight file formats for each network type
 - The `NetworkPropertiesFileManager` template family

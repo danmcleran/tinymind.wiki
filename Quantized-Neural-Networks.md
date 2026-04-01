@@ -6,6 +6,18 @@ Tinymind provides two extreme-quantization layer types for ultra-low-power infer
 
 Both layers support training via the Straight-Through Estimator (STE) and work with both fixed-point and floating-point value types.
 
+## Why Extreme Quantization on Embedded?
+
+On the smallest microcontrollers, even Q8.8 fixed-point may be too large for wide layers. Binary and ternary quantization make previously impossible deployments feasible:
+
+| 64x16 layer weights | `double` | Q8.8 | Binary (1-bit) | Ternary (2-bit) |
+|---|---|---|---|---|
+| Weight storage | 8,192 bytes | 2,048 bytes | 128 bytes | 256 bytes |
+
+A layer that would consume 8 KB in full precision fits in 128 bytes with binary packing -- small enough for an ARM Cortex-M0+ with 4 KB of RAM to run multiple layers simultaneously.
+
+Beyond memory, these layers eliminate multiplication entirely. On processors without a hardware multiplier (some 8-bit and 16-bit MCUs, and even ARM Cortex-M0 which has a single-cycle multiply but no MAC), this translates directly to faster inference. BinaryDense uses only XNOR and popcount; TernaryDense uses only conditional add/subtract. Both are pure integer operations that require no FPU.
+
 # BinaryDense
 
 ## Template Declaration

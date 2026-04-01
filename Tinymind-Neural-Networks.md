@@ -5,6 +5,19 @@ My inspiration for these libraries was Andrei Alexandrescu’s [Modern C++ Desig
 
 # Overview
 Neural networks within [tinymind](https://github.com/danmcleran/tinymind) are implemented using C++ templates and customized via template parameters, both types as well as policy classes. Since the code is implemented using C++ templates, this allows us to instantiate neural networks within a very small code and data footprint. You only compile what you need and do not have to lug around a huge runtime library which contains a bunch of code you may never use. You can define a very specific set of neural network(s) for a very specific set of type(s) and that's all you pay for.
+
+## Compile-Time Specialization: You Only Pay for What You Use
+
+Traditional ML frameworks (TensorFlow Lite, ONNX Runtime, etc.) ship a runtime interpreter that supports every possible layer type, activation function, and data type. You link this entire runtime even if you only use a fraction of it. On embedded systems with 16-64 KB of flash, this overhead alone can consume the entire budget.
+
+Tinymind takes the opposite approach. Because everything is a C++ template, the compiler generates machine code only for the exact configuration you instantiate:
+
+- **Using only tanh activation?** Only the tanh lookup table is compiled (192 bytes for Q8.8). Sigmoid, exp, and log tables are excluded entirely.
+- **Inference only (no training)?** Set `IsTrainable=false` and all backpropagation code, gradient storage, and delta weight tracking are eliminated. A 1,008-byte trainable MLP becomes a 360-byte inference engine -- a 64% reduction.
+- **Single hidden layer?** Multi-layer management code is never generated.
+- **No recurrent connections?** LSTM/GRU gate logic is never compiled.
+
+This is why a complete XOR neural network (code + data + lookup tables) fits in [under 4KB](https://github.com/danmcleran/tinymind/wiki/A-Neural-Network-In-Under-4KB) and a Q-learner fits in [under 1KB](https://github.com/danmcleran/tinymind/wiki/Table-Based-Q-Learning-In-Under-1KB). There is no minimum library overhead -- the floor is determined entirely by your network's topology and type.
 ## Neural Network Template Parameters
 
 ```

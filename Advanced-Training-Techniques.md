@@ -1,6 +1,18 @@
 # Introduction
 Tinymind provides several training policies that can be composed via template parameters to customize how neural networks learn. All policies are optional -- existing code that doesn't use them compiles unchanged with null/no-op defaults. Policies are extracted from the `TransferFunctionsPolicy` via SFINAE traits.
 
+## Why Training Policies Matter for Fixed-Point
+
+Training neural networks with fixed-point arithmetic is fundamentally harder than with floating-point. The limited dynamic range of Q-format values means that gradients, weight updates, and accumulated errors can easily overflow, producing garbage values that destroy the network's learned state. On hardware without an FPU, you have no choice but to train in fixed-point -- and without the right guardrails, training will diverge.
+
+The training policies on this page exist specifically to make fixed-point training robust:
+
+- **Gradient clipping** prevents a single large gradient from overflowing the Q-format range -- this is the single most important policy for fixed-point training
+- **L2 weight decay** keeps weights bounded, preventing the slow drift toward overflow that accumulates over thousands of training steps
+- **Learning rate scheduling** starts with larger updates (faster convergence) and reduces them over time (fine-grained precision without overflow risk)
+- **Early stopping** detects convergence and halts training, saving compute cycles on battery-powered devices where every milliamp-hour counts
+- **Adam and RMSprop** provide adaptive per-parameter learning rates that naturally scale to the Q-format range, and both reuse existing connection storage so they add zero memory overhead
+
 This page covers:
 - **Adam optimizer** -- adaptive per-parameter learning rates
 - **RMSprop optimizer** -- running average of squared gradients (preferred for RNNs)
