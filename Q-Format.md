@@ -412,5 +412,34 @@ BOOST_AUTO_TEST_CASE(test_case_conversion)
     Q0.convertFromOtherQValueType(Q4);
     BOOST_TEST(Q0.getValue() == static_cast<typename SignedQ8_8Type::FullWidthValueType>(0xFF80));
 ```
+# Overflow/Saturation Policies
+
+QValue supports configurable overflow behavior via saturation policies. Two policies are provided:
+
+**WrapPolicy** (default) - Standard wrap-around behavior. No overflow checking is performed. This is the fastest option and matches how regular integer arithmetic works.
+
+**MinMaxSaturatePolicy** - Clamps results to the representable range `[minValue, maxValue]`. If an addition would overflow, the result is clamped to the maximum value. If a subtraction would underflow, the result is clamped to the minimum value. Division by zero returns the maximum or minimum value based on the sign of the numerator.
+
+```
+// QValue with saturation (clamps instead of wrapping on overflow)
+typedef tinymind::QValue<8, 8, true, tinymind::RoundUpPolicy, tinymind::MinMaxSaturatePolicy> SaturatedQ8_8Type;
+
+// QValue with default wrap behavior
+typedef tinymind::QValue<8, 8, true> WrappingQ8_8Type;
+```
+
+`MinMaxSaturatePolicy` is especially important for neural network training with fixed-point, where accumulated gradients or large learning rates can push values beyond the representable range.
+
+# 128-Bit Support
+
+On platforms that support `__int128` (GCC, Clang), QValue can use up to 64 bits total (e.g. Q32.32) because intermediate multiplication and division results use 128-bit arithmetic. On platforms without `__int128`, the maximum is 32 bits total (e.g. Q16.16) with 64-bit intermediates.
+
+# Float and Double Support
+
+While QValue is designed for fixed-point arithmetic, the tinymind neural network templates also support `float` and `double` directly as the `ValueType`. When using floating-point types, the neural network code uses standard floating-point arithmetic and math functions instead of lookup tables. This is useful for:
+- Prototyping and validating network architectures before converting to fixed-point
+- Platforms that have an FPU where floating-point is more efficient
+- Comparing fixed-point results against floating-point ground truth
+
 # Conclusion
 QValues represent Q-Format numbers for systems which either do not have floating point or for scenarios where a fixed point resolution is sufficient. QValues can be treated as normal PODs. Addition, subtraction, division, and multiplication can all be performed upon QValues as if they were plain old integers.

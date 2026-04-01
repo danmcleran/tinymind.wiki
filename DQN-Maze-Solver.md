@@ -95,7 +95,7 @@ clean:
 This builds the maze leaner example program and places the executable file at ~/dqn_maze. We can now cd into the directory where the executable file was generated and run the example program.
 ```
 cd ./output
-./output
+./dqn_maze
 ```
 When the program finishes running, you’ll see the last of the output messages, something like this:
 ```

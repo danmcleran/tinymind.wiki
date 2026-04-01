@@ -68,3 +68,99 @@ The simple training flow thru a feed-forward neural network is documented here.
 ![nn_ssd_train_pt1](https://user-images.githubusercontent.com/1591721/200402214-fc36f88f-e37f-40f4-850a-861f414dc232.png)
 
 In the feed-forward pass, inputs are fed into the neural network. The neural network calculates the predicted output values and stores them in the OutputLayer. When `calculateError` is called, the error between the predicted output and the actual output fed into the neural network is returned to the caller. If the delta between the neural network calculated outputs and known outputs is too large, the creator of the neural network can call the `trainNetwork` API to force the neural network to back-propagate the calculated error thru the network layers and update the connection weights to try and minimize this error on the next invocation.
+
+# NeuralNetwork Template (Heterogeneous Hidden Layers)
+
+In addition to `MultilayerPerceptron` (which requires all hidden layers to have the same number of neurons), tinymind provides the `NeuralNetwork` template which supports **heterogeneous hidden layer sizes** via the `HiddenLayers<N0, N1, ...>` variadic template:
+
+```
+template<
+        typename ValueType,
+        size_t NumberOfInputs,
+        typename HiddenLayersDescriptor,
+        size_t NumberOfOutputs,
+        typename TransferFunctionsPolicy,
+        bool IsTrainable = true,
+        size_t BatchSize = 1,
+        bool HasRecurrentLayer = false,
+        hiddenLayerConfiguration_e HiddenLayerConfig = NonRecurrentHiddenLayerConfig,
+        size_t RecurrentConnectionDepth = 0,
+        outputLayerConfiguration_e OutputLayerConfiguration = FeedForwardOutputLayerConfiguration
+        >
+class NeuralNetwork
+```
+
+The key difference is the `HiddenLayersDescriptor` parameter, which replaces the separate `NumberOfHiddenLayers` and `NumberOfNeuronsInHiddenLayers` parameters. Examples:
+
+```
+// Single hidden layer with 5 neurons
+typedef tinymind::NeuralNetwork<ValueType, 2, tinymind::HiddenLayers<5>, 1,
+    TransferFunctionsType> SingleLayerNN;
+
+// Two hidden layers: 8 neurons then 4 neurons
+typedef tinymind::NeuralNetwork<ValueType, 2, tinymind::HiddenLayers<8, 4>, 1,
+    TransferFunctionsType> TwoLayerNN;
+
+// Three hidden layers: 16 -> 8 -> 4
+typedef tinymind::NeuralNetwork<ValueType, 2, tinymind::HiddenLayers<16, 8, 4>, 1,
+    TransferFunctionsType> ThreeLayerNN;
+```
+
+Internally, `NeuralNetwork` uses a chain-based layer composition (`LayerChain`/`EmptyLayerChain`) that compiles to the **exact same binary size** as the array-based `MultilayerPerceptron` for equivalent configurations. There is zero overhead from the heterogeneous layer support.
+
+`NeuralNetwork` is also the base class for the recurrent network templates: `LstmNeuralNetwork`, `GruNeuralNetwork`, `ElmanNeuralNetwork`, and `RecurrentNeuralNetwork`. See the [LSTM and GRU Recurrent Networks](https://github.com/danmcleran/tinymind/wiki/LSTM-and-GRU-Recurrent-Networks) page for details.
+
+# Training Policies
+
+The `TransferFunctionsPolicy` template parameter now supports additional optional policies for controlling the training process. These are extracted via SFINAE traits, so existing code that doesn't use them compiles unchanged:
+
+```
+typedef tinymind::FixedPointTransferFunctions<
+    ValueType,
+    RandomNumberGeneratorPolicy,          // weight initialization RNG
+    HiddenNeuronActivationPolicy,         // e.g. TanhActivationPolicy
+    OutputNeuronActivationPolicy,         // e.g. SigmoidActivationPolicy
+    NumberOfOutputNeurons,                // default: 1
+    NetworkInitializationPolicy,          // default: DefaultNetworkInitializer
+    ErrorCalculatorPolicy,                // default: MeanSquaredErrorCalculator
+    ZeroTolerancePolicy,                  // default: ZeroToleranceCalculator
+    GradientClippingPolicy,               // default: NullGradientClippingPolicy
+    WeightDecayPolicy,                    // default: NullWeightDecayPolicy
+    LearningRateSchedulePolicy,           // default: FixedLearningRatePolicy
+    OptimizerPolicy                       // default: NullOptimizerPolicy (SGD)
+> TransferFunctionsType;
+```
+
+The new training policies include:
+- **Gradient clipping** (`GradientClipByValue`) -- clamps gradients to prevent overflow
+- **L2 weight decay** (`L2WeightDecay`) -- ridge regularization
+- **Learning rate scheduling** (`StepDecaySchedule`) -- multiplicative decay at intervals
+- **Optimizers** (`AdamOptimizer`, `RmsPropOptimizer`) -- adaptive per-parameter learning rates
+
+See the [Advanced Training Techniques](https://github.com/danmcleran/tinymind/wiki/Advanced-Training-Techniques) page for detailed documentation and examples.
+
+# Activation Functions
+
+Tinymind supports the following activation functions, all available for both fixed-point (via lookup tables) and floating-point:
+
+| Function | Policy Class | Range |
+|----------|-------------|-------|
+| Linear | `LinearActivationPolicy` | (-inf, inf) |
+| ReLU | `ReluActivationPolicy` | [0, inf) |
+| Capped ReLU | `CappedReluActivationPolicy` | [0, max] |
+| Sigmoid | `SigmoidActivationPolicy` | (0, 1) |
+| Tanh | `TanhActivationPolicy` | (-1, 1) |
+| ELU | `EluActivationPolicy` | (-1, inf) |
+| GELU | `GeluActivationPolicy` | (-0.17, inf) |
+| SiLU | `SiLUActivationPolicy` | (-0.28, inf) |
+| Softmax | `SoftmaxActivationPolicy` | (0, 1) per class |
+
+ELU uses the exp lookup table. GELU approximates `x * sigmoid(1.702 * x)` using the existing sigmoid lookup table. SiLU computes `x * sigmoid(x)` and is used internally by KAN edge functions.
+
+# Additional Network Types
+
+Beyond the feed-forward and recurrent architectures described above, tinymind also provides:
+
+- **[Kolmogorov-Arnold Networks](https://github.com/danmcleran/tinymind/wiki/Kolmogorov-Arnold-Networks)** -- learnable B-spline activation functions on edges
+- **[Convolutional and Pooling Layers](https://github.com/danmcleran/tinymind/wiki/Convolutional-and-Pooling-Layers)** -- Conv1D, MaxPool1D, AvgPool1D, BatchNorm1D, Dropout
+- **[Quantized Neural Networks](https://github.com/danmcleran/tinymind/wiki/Quantized-Neural-Networks)** -- BinaryDense and TernaryDense layers
