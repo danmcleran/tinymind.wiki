@@ -74,28 +74,11 @@ The DQN is defined within [dqn_mazelearner.h](https://github.com/danmcleran/tiny
 # Building The Example
 Change directories to the example code at tinymind/examples/dqn_maze. We create a directory to hold the built executable program and then compile the example. We need to compile the neural network LUT code as we all as define the type(s) of LUTs to compile. In this case, we only need the tanh activation function for a signed Q-format type of Q16.16. See this article for a detailed explanation of how neural networks within [tinymind](https://github.com/danmcleran/tinymind) work. There is a make file at tinymind/examples/dqn_maze. Navigate there and type "make" to build using all defaults.
 ```
-# Simple Makefile for the DQN maze example
-# Tell the code to compile the Q16.16 tanh activation function LUT
-default:
-#	Make an output dir to hold the executable
-	mkdir -p ./output
-#	Build the example with default build flags
-	g++ -O3 -Wall -o ./output/dqn_maze dqn_maze.cpp dqn_mazelearner.cpp ../../cpp/lookupTables.cpp -I../../cpp -I../../include/ -DTINYMIND_USE_TANH_16_16=1
-
-debug:
-#	Make an output dir to hold the executable
-	mkdir -p ./output
-#	Build the example with default build flags
-	g++ -g -Wall -o ./output/dqn_maze dqn_maze.cpp dqn_mazelearner.cpp ../../cpp/lookupTables.cpp -I../../cpp -I../../include/ -DTINYMIND_USE_TANH_16_16=1
-
-# Remove all object files
-clean:
-	rm -f ./output/*
+make
 ```
 This builds the maze leaner example program and places the executable file at ~/dqn_maze. We can now cd into the directory where the executable file was generated and run the example program.
 ```
-cd ./output
-./dqn_maze
+make run
 ```
 When the program finishes running, you’ll see the last of the output messages, something like this:
 ```
@@ -127,7 +110,7 @@ take action 5
 ```
 Your messages may be slightly different since we’re starting our mouse in a random room on every iteration. During example program execution, we save all mouse activity to files (dqn_maze_training.txt and dqn_maze_test.txt). Within the training file, the mouse takes random actions for the first 400 episodes and then the randomness is decreased from 100% random to 0% random for another 100 episodes. To see the first few training iterations you can do this:
 ```
-head dqn_maze_training.txt
+head output/dqn_maze_training.txt
 ```
 You should see something like this:
 ```
@@ -159,15 +142,13 @@ The reason we’d use a DQN rather than a table-based Q-learner would be when th
 
 In any case, we want to measure how much code and data it takes to implement our maze-solving DQN:
 ```
-g++ -c dqn_mazelearner.cpp -O3 -I../../cpp -I../../include/ -DTINYMIND_USE_TANH_16_16=1 && mv dqn_mazelearner.o ./output/.
-
-cd ./output/
-size dqn_mazelearner.o
+make release
+size output/dqn_mazelearner.o
 ```
 The output you should see is:
 ```
-text data bss dec hex filename
-12224 8 3652 15884 3e0c dqn_mazelearner.o
+   text	   data	    bss	    dec	    hex	filename
+  10979	      8	   3652	  14639	   392f	output/dqn_mazelearner.o
 ```
 We can see that the entire DQN fits within 16KB. Pretty small as DQN goes.
 # Conclusion

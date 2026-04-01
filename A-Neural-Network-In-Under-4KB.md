@@ -65,7 +65,7 @@ static void generateXorTrainingValue(ValueType& x, ValueType& y, ValueType& z)
 ```
 We feed the data into the neural network, predict an output, and then train if we have an error outside of our zero-tolerance.:
 ```
-for (auto i = 0; i < TRAINING_ITERATIONS; ++i)
+for (unsigned i = 0; i < TRAINING_ITERATIONS; ++i)
 {
     generateXorTrainingValue(values[0], values[1], output[0]);
     testNeuralNet.feedForward(&values[0]);
@@ -96,42 +96,46 @@ Here I will show how I compiled the example on my Linux box. To compile the exam
 make
 ```
 The Makefile is [here](https://github.com/danmcleran/tinymind/blob/master/examples/xor/Makefile).This makes the default target. Under the hood, it creates a directory to hold the output executable and move it after compile and link.
-To debug the code, you must build with debug symbols enabled. This is the default target so you can simply do this:
-```
-make
-```
+
 To make the optimized target you must tell make:
 ```
 make release
 ```
-Both targets go to the same output directory. To run the example, just cd to ./output and run the generated executable file.
+Both targets go to the same output directory.
 
 To clean out old outputs and force re-compile and link, run:
 ```
 make clean
 ```
-
+# Running the program
+You can run the program by invoking:
+```
+make run
+```
 # Plotting Results
-After running the example, you will see that you have a text file output, nn_fixed_xor.txt. I have provided a python script to plot the results of neural network training in the neural network unit test ([nn_plot.py](https://github.com/danmcleran/tinymind/blob/master/unit_test/nn/nn_plot.py)). To plot the neural network weights, expected output, predicted output, as well as the calculated error.
+After running the example, you will see that you have a text file output, nn_fixed_xor.txt. I have provided a python script to plot the results of neural network training in the neural network unit test ([nn_plot.py](https://github.com/danmcleran/tinymind/blob/master/unit_test/nn/nn_plot.py)). To plot the neural network weights, expected output, predicted output, as well as the calculated error. Plotting the results can also be done by invoking:
+```
+make plot
+```
 
 ![fixed_8_8](https://user-images.githubusercontent.com/1591721/200387686-75043947-8bbe-4162-b889-e9bcf368408a.png)
 
 You can see the weights training thru time, as well as the error reducing thru time, as the predicted value approximates the expected value. Notice the magnitude of the numbers. Expected values are varying between 0 and 256. This maps to the representation of 0 and 1 for our Q-Format type. The representation of 1 in a signed Q8.8 format (8 bits of fractional resolution, 8 bits of integer representation) is 0x100. This is simple the number 1 left-shifted by the number of bits of fractional resolution. Also notice the weighs changing. It almost looks like floating point but it’s not. We have 2^(-8) or 0.00390625 resolution between values.
 To use the plotting script, just pass it the path to your results file from running the example program.
 # Determining Neural Network Size
-To more easily determine how much space the neural network code and data are occupying in this example, I made sure to place all of the neural network code into its own file, [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp). To determine how much space code and data took up in this program, we generate and parse an output file during compilation. The command line I used to compile [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp) and move the resulting output file is here:
+To more easily determine how much space the neural network code and data are occupying in this example, I made sure to place all of the neural network code into its own file, [xornet.cpp](https://github.com/danmcleran/tinymind/blob/master/examples/xor/xornet.cpp). To determine how much space code and data took up in this program, we generate and parse an output file during compilation. You'll want to ensure you build the release target before checking the size:
 ```
 make release
 ```
 We can use the size utility under Linux to parse the output file from compiling xornet.cpp:
 ```
-size lookupTables.o
-text    data     bss     dec     hex filename
- 192       0       0     192      c0 lookupTables.o
-size xornet.o
-text    data     bss     dec     hex filename
-3326       8     388    3722     e8a xornet.o
+size output/lookupTables.o
+text   data    bss    dec    hex filename
+ 224      0      0    224     e0 output/lookupTables.o
+size output/xornet.o
+text   data    bss    dec    hex filename
+3272      8    388   3668    e54 output/xornet.o
 ```
-You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 396 bytes while the associated code takes up 3369 bytes. The LUT occupies 192 bytes for a grand total of 3914 bytes.
+You can see that the total space occupied by this neural network, Q-format support, and LUTs was just under 4KB. The neural network itself occupies 3668 bytes. The LUT occupies 224 bytes for a grand total of 3892 bytes.
 # Conclusion
-Using tinymind, neural networks can be instantiated using fixed-point numbers so that they take up a very small amount of code and data space. They can be trained to predict the outcome of a basic function in under 2,000 training samples. I hope that this inspires you to clone tinymind and give the unit tests and examples a look. Maybe even generate one of your own.
+Using tinymind, neural networks can be instantiated using fixed-point numbers so that they take up a very small amount of code and data space. I hope that this inspires you to clone tinymind and give the unit tests and examples a look. Maybe even generate one of your own.

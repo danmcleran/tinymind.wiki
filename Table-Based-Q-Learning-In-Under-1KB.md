@@ -63,29 +63,9 @@ Starting from tinymind/examples/maze, I will create a directory to hold the exec
 cd examples/maze
 make
 ```
-The Makefile is detailed here.
-```
-# Simple Makefile for the table-based q-learner example
-default :
-#	Make an output dir to hold the executable
-	mkdir -p ./output
-#	Build the example with default build flags
-	g++ -O3 -Wall -o ./output/maze maze.cpp mazelearner.cpp -I../../cpp
-
-debug :
-#	Make an output dir to hold the executable
-	mkdir -p ./output
-#	Build the example with default build flags
-	g++ -g -Wall -o ./output/maze maze.cpp mazelearner.cpp -I../../cpp
-
-# Remove all object files
-clean:
-	rm -f ./output/*
-```
 This builds the maze leaner example program and places the executable file at ./output. We can now cd into the directory where the executable file was generated and run the [example](https://github.com/danmcleran/tinymind/blob/master/examples/maze/maze.cpp) program.
 ```
-cd ./output
-./maze
+make run
 ```
 When the program finishes running, you'll see the last of the output messages, something like this:
 ```
@@ -107,7 +87,7 @@ take action 5
 ```
 Your messages may be slightly different since we're starting our mouse in a random room on every iteration. During example program execution, we save all mouse activity to files (maze_training.txt and maze_test.txt). Within the training file, the mouse takes random actions for the first 400 episodes and then the randomness is decreased from 100% random to 0% random for another 100 episodes. To see the first few training iterations you can do this:
 ```
-head maze_training.txt
+head output/maze_training.txt
 ```
 You should see something like this:
 ```
@@ -124,7 +104,10 @@ You should see something like this:
 ```
 Again, your messages will look slightly different. The first number is the start state and every comma-separated value after that is the random movement of the mouse from room to room. Example: In the first line above we started in room 1, then moved to 3, then 4, then 0, then back to 4, then to 5. Since 5 is our goal state, we stopped. The reason this looks so erratic is for the first 400 iterations of training we make a random decision from our possible actions. Once we get to state 5, we get our reward and stop.
 # Visualizing Training And Testing
-I have included a [Python script](https://github.com/danmcleran/tinymind/blob/master/examples/maze/mazeplot.py) to plot the training and test data. If we plot the training data for start state == 2 (i.e. the mouse is dropped into room 2 at the beginning):
+I have included a [Python script](https://github.com/danmcleran/tinymind/blob/master/examples/maze/mazeplot.py) to plot the training and test data. To plot the training and testing data you can use the Makefile:
+```
+make plot
+```
 
 Each line on the graph represents an episode where we've randomly placed the mouse into room 2 at the start of the episode. You can see that in the worst case run, we took 32 random moves to find the goal state (state 5). This is because at each step, we're simply generating a random number to choose from the available actions (i.e. which room should be move to next). If we use the script to plot the testing data for start state == 2:
 
@@ -148,19 +131,18 @@ Our virtual mouse has learned to stay put and get the reward.
 We can determine how much code and data are taken up by the Q-learner by compiling just the machine learner code and using the <a href="https://linux.die.net/man/1/size program">size</a>:
 
 ```
-g++ -c mazelearner.cpp -O3 -I../../cpp && mv mazelearner.o ./output/.
-cd ./output
-size mazelearner.o
+make release
+size output/mazelearner.o
 ```
 
 The output you should see is:
 
 ```
-   text    data     bss     dec     hex filename
-    513       8     348     869     365 mazelearner.o
+   text	   data	    bss	    dec	    hex	filename
+    493	      8	    348	    849	    351	output/mazelearner.o
 ```
 
-The total code + data footprint of the Q-learner is 869 bytes. This should allow a table-based Q-learning implementation to fit in any embedded system available today.
+The total code + data footprint of the Q-learner is 849 bytes. This should allow a table-based Q-learning implementation to fit in any embedded system available today.
 
 # Conclusion
 Table-based Q-learning can be done very efficiently using the capabilities provided within tinymind. We don't need floating point or fancy interpreted programming languages. One can instantiate a Q-learner using C++ templates and fixed point numbers. Clone the repo and try the example for yourself!
