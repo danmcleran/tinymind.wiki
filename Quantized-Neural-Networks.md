@@ -220,9 +220,9 @@ tinymind::TernaryDense<ValueType, 4, 1, 10> ternaryLayer;
 
 | Configuration | BinaryDense (double) | BinaryDense (Q8.8) | TernaryDense (double) | TernaryDense (Q8.8) |
 |---|---|---|---|---|
-| 4 inputs, 2 outputs | 168 | 44 | 168 | 44 |
-| 16 inputs, 8 outputs | 2,192 | 560 | 2,208 | 576 |
-| 64 inputs, 16 outputs | 16,768 | 4,288 | 16,896 | 4,416 |
+| 4 inputs, 2 outputs | 168 bytes | 44 bytes | 168 bytes | 44 bytes |
+| 16 inputs, 8 outputs | 2,192 bytes | 560 bytes | 2,208 bytes | 576 bytes |
+| 64 inputs, 16 outputs | 16,768 bytes | 4,288 bytes | 16,896 bytes | 4,416 bytes |
 
 Trainable instances include latent weights, gradients, packed weights, and biases.
 
@@ -232,17 +232,17 @@ After training, only packed weights and biases are needed:
 
 | Configuration | Binary (packed) | Ternary (packed) | Full `double` | Full Q8.8 |
 |---|---|---|---|---|
-| 64x16 weights + biases | 256 | 384 | 8,320 | 2,080 |
-| 32x32 weights + biases | 384 | 512 | 8,448 | 2,112 |
+| 64x16 weights + biases | 256 bytes | 384 bytes | 8,320 bytes | 2,080 bytes |
+| 32x32 weights + biases | 384 bytes | 512 bytes | 8,448 bytes | 2,112 bytes |
 
 ## Compression Ratios (64x16 layer)
 
 | Storage | Bytes | vs `double` | vs Q8.8 |
 |---|---|---|---|
-| Full `double` | 8,192 | 1x | -- |
-| Full Q8.8 | 2,048 | 4x | 1x |
-| Packed binary (1-bit) | 128 | **64x** | **16x** |
-| Packed ternary (2-bit) | 256 | **32x** | **8x** |
+| Full `double` | 8,192 bytes | 1x | -- |
+| Full Q8.8 | 2,048 bytes | 4x | 1x |
+| Packed binary (1-bit) | 128 bytes | **64x** | **16x** |
+| Packed ternary (2-bit) | 256 bytes | **32x** | **8x** |
 
 Binary packing achieves 64x compression over `double` and 16x over Q8.8. Ternary packing achieves 32x over `double` and 8x over Q8.8 while supporting weight sparsity.
 

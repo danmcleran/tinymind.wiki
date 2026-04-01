@@ -354,7 +354,7 @@ dropout.setTraining(false);
 
 | Value Type | Conv1D (100, k=5, s=1, 4f) | MaxPool1D (96, p=2, s=2, 4ch) | Dropout (192, 50%) | Total |
 |---|---|---|---|---|
-| `double` | 384 | 1,536 | 193 | **2,113** |
-| Q8.8 | 96 | 1,536 | 193 | **1,825** |
+| `double` | 384 bytes | 1,536 bytes | 193 bytes | **2,113 bytes** |
+| Q8.8 | 96 bytes | 1,536 bytes | 193 bytes | **1,825 bytes** |
 
 MaxPool1D dominates pipeline memory due to argmax index storage. For memory-constrained deployments, AvgPool1D eliminates this overhead entirely (1 byte vs 1,536 bytes).

@@ -271,10 +271,10 @@ All recurrent architectures remain very small, especially with fixed-point types
 
 | Architecture | Hidden | Trainable (double) | Trainable (Q8.8) | Non-trainable (Q8.8) |
 |---|---|---|---|---|
-| MLP (2->5->1) | 5 | 1,008 | 328 | 144 |
-| Elman (2->3->1) | 3 | 1,056 | 472 | 192 |
-| LSTM (2->3->1) | 3 | 3,024 | 952 | 384 |
-| GRU (2->3->1) | 3 | 2,400 | 808 | 336 |
+| MLP (2->5->1) | 5 | 1,008 bytes | 328 bytes | 144 bytes |
+| Elman (2->3->1) | 3 | 1,056 bytes | 472 bytes | 192 bytes |
+| LSTM (2->3->1) | 3 | 3,024 bytes | 952 bytes | 384 bytes |
+| GRU (2->3->1) | 3 | 2,400 bytes | 808 bytes | 336 bytes |
 
 GRU uses ~25% less memory than LSTM (3 gates vs 4 gates). Even a trainable LSTM in Q8.8 fixed-point fits in under 1 KB.
 
