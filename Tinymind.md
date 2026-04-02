@@ -45,7 +45,7 @@ This gives you state-of-the-art training infrastructure without paying the runti
 Today, tinymind provides a comprehensive set of neural network and machine learning capabilities, all as header-only C++ templates:
 
 ## Network Architectures
-- **Feed-forward neural networks** (`NeuralNetwork`, `MultilayerPerceptron`) with arbitrary depth and width
+- **Feed-forward neural networks** (`NeuralNetwork`) with arbitrary depth and width (`MultilayerPerceptron` is a convenience alias for uniform hidden layers)
 - **Recurrent neural networks** (`ElmanNeuralNetwork`, `RecurrentNeuralNetwork`) with configurable recurrent connection depth
 - **LSTM networks** (`LstmNeuralNetwork`) with gated cell state, supporting single and multi-layer configurations
 - **GRU networks** (`GruNeuralNetwork`) with 3-gate architecture -- ~25% less memory than LSTM per hidden neuron
