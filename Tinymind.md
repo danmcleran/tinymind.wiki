@@ -70,7 +70,7 @@ Today, tinymind provides a comprehensive set of neural network and machine learn
 ## Fixed-Point Arithmetic
 - **Q-Format** (`QValue`) template supporting Q8.8, Q16.16, Q24.8, Q32.32, and more (up to 128-bit)
 - On hardware without an FPU, fixed-point runs at full integer speed -- no software floating-point emulation penalty
-- Pre-computed **lookup tables** replace `exp()`, `tanh()`, `sigmoid()` when standard math libraries are unavailable
+- Pre-computed **[lookup tables](https://github.com/danmcleran/tinymind/wiki/Activation-Function-Lookup-Tables)** replace `exp()`, `tanh()`, `sigmoid()` when standard math libraries are unavailable
 - Also supports `float` and `double` as value types for prototyping
 
 ## Q-Learning
@@ -91,6 +91,7 @@ Today, tinymind provides a comprehensive set of neural network and machine learn
 - [Convolutional and Pooling Layers](https://github.com/danmcleran/tinymind/wiki/Convolutional-and-Pooling-Layers) -- Conv1D, MaxPool1D, AvgPool1D, BatchNorm1D, and Dropout
 - [Quantized Neural Networks](https://github.com/danmcleran/tinymind/wiki/Quantized-Neural-Networks) -- BinaryDense and TernaryDense layers
 - [Kolmogorov-Arnold Networks](https://github.com/danmcleran/tinymind/wiki/Kolmogorov-Arnold-Networks) -- KAN with B-spline edge functions
+- [Activation Function Lookup Tables](https://github.com/danmcleran/tinymind/wiki/Activation-Function-Lookup-Tables) -- LUT generation, runtime lookup, and memory footprint for fixed-point activations
 - [Weight Import Export and PyTorch Interoperability](https://github.com/danmcleran/tinymind/wiki/Weight-Import-Export-and-PyTorch-Interoperability) -- Train in PyTorch, deploy in C++
 - [A Neural Network In Under 4KB](https://github.com/danmcleran/tinymind/wiki/A-Neural-Network-In-Under-4KB) -- XOR example demonstrating size constraints
 - [Table-Based Q-Learning In Under 1KB](https://github.com/danmcleran/tinymind/wiki/Table-Based-Q-Learning-In-Under-1KB) -- Maze example with tabular Q-learning
